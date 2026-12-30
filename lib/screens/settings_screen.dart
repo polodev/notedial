@@ -7,6 +7,7 @@ import '../widgets.dart';
 import 'country_screen.dart';
 
 const website = 'https://polodev.github.io/notedial/';
+const supportEmail = 'support@englishing.app';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.state});
@@ -42,9 +43,19 @@ class SettingsScreen extends StatelessWidget {
                 Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => CountryScreen(state: state))),
           ),
+          ListTile(
+            title: const Text('Contact us or report a concern'),
+            subtitle: const Text(supportEmail),
+            trailing: const Icon(Icons.mail_outline, size: 20),
+            onTap: () => tryAction(
+              context,
+              () => state.device.openLink('mailto:$supportEmail?subject=NoteDial'),
+            ),
+          ),
           for (final (title, page) in const [
             ('Privacy policy', 'privacy.html'),
             ('Terms of service', 'terms.html'),
+            ('Child safety', 'child-safety.html'),
           ])
             ListTile(
               title: Text(title),

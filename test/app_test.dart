@@ -208,10 +208,15 @@ void main() {
     expect(again.chatApps, ChatApp.values.toSet());
   });
 
-  testWidgets('Settings links to the privacy policy and terms', (tester) async {
+  testWidgets('Settings has the policies and a way to reach us', (tester) async {
     await launch(tester);
     await openFromMenu(tester, 'Settings');
-    for (final title in ['Privacy policy', 'Terms of service']) {
+    for (final title in [
+      'Contact us or report a concern',
+      'Privacy policy',
+      'Terms of service',
+      'Child safety',
+    ]) {
       await tester.scrollUntilVisible(
         find.text(title),
         80,
@@ -220,8 +225,10 @@ void main() {
       await tester.tap(find.text(title));
     }
     expect(device.log, [
+      'mailto:support@englishing.app?subject=NoteDial',
       'https://polodev.github.io/notedial/privacy.html',
       'https://polodev.github.io/notedial/terms.html',
+      'https://polodev.github.io/notedial/child-safety.html',
     ]);
   });
 
