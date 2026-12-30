@@ -1,0 +1,149 @@
+"""Writes the website pages in docs/ (served by GitHub Pages).
+
+Usage: python3 tool/gen_site.py
+"""
+REPO = 'https://github.com/polodev/notedial'
+DATE = 'December 30, 2026'
+
+def page(file, title, description, body):
+    with open(f'docs/{file}', 'w') as f:
+        f.write(f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="name" href="./"><img src="icon.png" width="32" height="32" alt="">NoteDial</a>
+  <a href="privacy.html">Privacy</a>
+  <a href="terms.html">Terms</a>
+  <a href="{REPO}">Code</a>
+</header>
+<main>
+{body.strip()}
+</main>
+<footer>NoteDial is free. No ads, no purchases, no account. Questions: <a href="{REPO}/issues">open an issue</a>.</footer>
+</body>
+</html>
+''')
+
+page('index.html', 'NoteDial: dialer with notes and chat buttons',
+     'Free Android dialer and call log. Keep notes on people and calls, and open a chat from any call.', '''
+<h1>Your calls, with notes and chat</h1>
+<p>NoteDial is a free Android dialer and call log. Write down what a call was about, and open a
+WhatsApp chat with any number without saving it first.</p>
+<div class="shots">
+  <img src="home.png" width="1080" height="1920" alt="Recent calls with chat and call buttons">
+  <img src="person.png" width="1080" height="1920" alt="One number with its notes and call log">
+  <img src="keypad.png" width="1080" height="1920" alt="Keypad finding a contact by name">
+</div>
+<div class="card">
+<h2>What it does</h2>
+<ul>
+  <li>Call log, contacts, favorites and keypad</li>
+  <li>Notes on a person or on a single call, all searchable in one place</li>
+  <li>Buttons for WhatsApp, WhatsApp Business, Telegram and Viber that open the chat</li>
+  <li>Buttons for imo, WeChat and LINE that copy the number and open the app</li>
+  <li>Mark numbers as spam and filter them out</li>
+</ul>
+<h2>Free and private</h2>
+<p>NoteDial is free and will stay free. It has no ads, no purchases and no account. It has no
+internet access, so it cannot send your calls, contacts or notes to anyone.
+Read the <a href="privacy.html">privacy policy</a>.</p>
+</div>
+''')
+
+page('privacy.html', 'NoteDial privacy policy',
+     'What NoteDial reads on your phone, why, and where it is kept.', f'''
+<h1>Privacy policy</h1>
+<p>Effective {DATE}. This policy covers the NoteDial app for Android, made by polodev.</p>
+<div class="card">
+<h2>In short</h2>
+<p>NoteDial does not collect, sell or share your data. The developer never receives any of it.
+The app has no internet permission, no ads, no analytics and no account.</p>
+
+<h2>What the app reads, and why</h2>
+<div class="scroll"><table>
+<tr><th>Access</th><th>Why</th></tr>
+<tr><td>Call log</td><td>To show your recent calls, and the calls with each number</td></tr>
+<tr><td>Contacts</td><td>To show names, photos and favorites, and to search</td></tr>
+<tr><td>Phone</td><td>To place calls you start, and to show which SIM a call used</td></tr>
+</table></div>
+<p>This information is read on your phone when you open the app. NoteDial does not keep its own
+copy of your call log or contacts. Android's call log permission also allows changing the log;
+NoteDial does not change or delete your calls.</p>
+
+<h2>What the app stores</h2>
+<p>Your notes, the favorites and spam marks you set, the phone numbers and call times they belong
+to, and your settings. They are kept in the app's private storage on your phone.</p>
+<p>If Android backup is turned on for your phone, Android may include this data in your own Google
+backup. That is handled by Google under your Google account, and the developer cannot see it.</p>
+
+<h2>When you open another app</h2>
+<p>When you tap a chat button, that number is passed to the chat app you chose. For imo, WeChat and
+LINE, the number is copied to your clipboard instead. When you place a call, the number goes to your
+phone's calling service. Those apps and services follow their own privacy policies.</p>
+
+<h2>Deleting your data</h2>
+<p>Delete any note in the app. To remove everything, uninstall NoteDial or clear its storage in
+Android Settings. Copies in your Google backup are managed in your Google account. You can also take
+back any permission in Android Settings at any time.</p>
+
+<h2>Security</h2>
+<p>Android keeps the app's storage separate from other apps. Anyone who can unlock your phone can
+read your notes, so use a screen lock.</p>
+
+<h2>Children</h2>
+<p>NoteDial is not directed at children and does not collect data from anyone, including children.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted here with a new date.
+<a href="{REPO}/commits/main/docs/privacy.html">Past versions</a> are public.</p>
+
+<h2>Contact</h2>
+<p>For privacy questions, <a href="{REPO}/issues">open an issue on GitHub</a>, or use the developer
+contact on the app's Google Play page. Issues are public, so please don't include phone numbers or
+other personal details.</p>
+</div>
+''')
+
+page('terms.html', 'NoteDial terms of service', 'The terms for using the NoteDial app.', f'''
+<h1>Terms of service</h1>
+<p>Effective {DATE}. By using NoteDial you agree to these terms.</p>
+<div class="card">
+<h2>Free</h2>
+<p>NoteDial is free and will stay free. There are no ads, purchases or subscriptions. Your phone
+company may still charge you for calls.</p>
+
+<h2>Emergency calls</h2>
+<p>Do not rely on NoteDial for emergency calls. Use your phone's own dialer.</p>
+
+<h2>Using it</h2>
+<p>Use NoteDial lawfully, and respect the privacy of the people you write notes about. Do not use it
+to harass anyone.</p>
+
+<h2>Your notes</h2>
+<p>Your notes belong to you and stay on your phone. The developer has no copy and cannot recover
+them if they are lost.</p>
+
+<h2>Other apps</h2>
+<p>NoteDial can open WhatsApp, WhatsApp Business, Telegram, imo, WeChat, Viber and LINE. It is not
+made by, connected with or endorsed by them. Their names belong to their owners, their own terms
+apply, and they may change in ways that stop a button from working.</p>
+
+<h2>No warranty</h2>
+<p>NoteDial is provided as is, without warranties of any kind. As far as the law allows, the
+developer is not liable for loss or damage from using it, including missed calls or lost notes.</p>
+
+<h2>Changes</h2>
+<p>If these terms change, the new version will be posted here with a new date.</p>
+
+<h2>Contact</h2>
+<p><a href="{REPO}/issues">Open an issue on GitHub</a>.</p>
+</div>
+''')
