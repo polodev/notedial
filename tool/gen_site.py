@@ -48,6 +48,7 @@ WhatsApp chat with any number without saving it first.</p>
   <li>Makes and answers calls as your phone app</li>
   <li>Call log, contacts, favorites and keypad</li>
   <li>Notes on a person or on a single call, all searchable in one place</li>
+  <li>Export your notes to a file and import them on a new phone</li>
   <li>Buttons for WhatsApp, WhatsApp Business, Telegram and Viber that open the chat</li>
   <li>Buttons for imo, WeChat and LINE that copy the number and open the app</li>
   <li>Mark numbers as spam and filter them out</li>
@@ -93,6 +94,11 @@ to, and your settings. They are kept in the app's private storage on your phone.
 <p>If Android backup is turned on for your phone, Android may include this data in your own Google
 backup. That is handled by Google under your Google account, and the developer cannot see it.</p>
 
+<h2>When you export notes</h2>
+<p>Export notes saves your notes, with their phone numbers and call times, in a file at the place you
+choose. The file is not encrypted, so anyone who can open it can read it. If you choose a cloud
+drive, that service's privacy policy applies. Import notes reads only the file you pick.</p>
+
 <h2>When you open another app</h2>
 <p>When you tap a chat button, that number is passed to the chat app you chose. For imo, WeChat and
 LINE, the number is copied to your clipboard instead. When you place a call, the number goes to your
@@ -100,7 +106,7 @@ phone's calling service. Those apps and services follow their own privacy polici
 
 <h2>Deleting your data</h2>
 <p>Delete any note in the app. To remove everything, uninstall NoteDial or clear its storage in
-Android Settings. Copies in your Google backup are managed in your Google account. You can also take
+Android Settings, and delete any files you exported. Copies in your Google backup are managed in your Google account. You can also take
 back any permission in Android Settings at any time.</p>
 
 <h2>Security</h2>
@@ -139,7 +145,7 @@ to harass anyone.</p>
 
 <h2>Your notes</h2>
 <p>Your notes belong to you and stay on your phone. The developer has no copy and cannot recover
-them if they are lost.</p>
+them if they are lost. Use Export notes to keep your own copy.</p>
 
 <h2>Other apps</h2>
 <p>NoteDial can open WhatsApp, WhatsApp Business, Telegram, imo, WeChat, Viber and LINE. It is not

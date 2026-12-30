@@ -1,7 +1,7 @@
 # NoteDial
 
 Android dialer and call log with WhatsApp buttons and notes. Flutter, no server:
-notes, favorites and spam marks stay on the phone.
+notes, favorites and spam marks stay on the phone. Notes can be exported to a file.
 
 ## Run and test
 
@@ -27,6 +27,7 @@ Without them, nobody who installed the app can update it.
 | `lib/app_state.dart` | Everything the screens show |
 | `lib/phone_utils.dart` | Matches 017…, +88017… and 88017… as one number |
 | `lib/notes_db.dart` | Notes, favorites, spam marks |
+| `lib/notes_file.dart` | The file for exporting and importing notes |
 | `lib/screens/` | Screens |
 | `lib/call_screen.dart` | Incoming and ongoing calls |
 | `android/app/src/main/kotlin/` | Phone app role, calls, notification |
