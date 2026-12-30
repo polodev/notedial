@@ -3,6 +3,7 @@ import 'package:calling_app/device.dart';
 import 'package:calling_app/main.dart';
 import 'package:calling_app/models.dart';
 import 'package:calling_app/notes_db.dart';
+import 'package:calling_app/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,16 @@ class FakeDevice implements Device {
   late void Function(String) onDial;
   @override
   Future<void> listen(void Function(String) onDial) async => this.onDial = onDial;
+  String? file;
+  @override
+  Future<bool> saveFile(String name, String text) async {
+    log.add('save $name');
+    file = text;
+    return true;
+  }
+
+  @override
+  Future<String?> openFile() async => file;
   @override
   Future<void> showCall() async => log.add('show call');
   @override
@@ -241,6 +252,134 @@ void main() {
     await tester.enterText(find.byType(TextField), 'nothing like this');
     await tester.pumpAndSettle();
     expect(find.text('No matching notes.'), findsOneWidget);
+  });
+
+  testWidgets('chat buttons start under the picture and fit on one line', (tester) async {
+    await launch(tester);
+    void check(int apps) {
+      final row = find.ancestor(
+        of: find.text('+880 1911-111111'),
+        matching: find.byType(PersonRow),
+      );
+      final icons = find.descendant(of: row, matching: find.byType(ChatIcon));
+      final picture = find.descendant(of: row, matching: find.byType(PersonAvatar));
+      expect(icons, findsNWidgets(apps));
+      expect(tester.getTopLeft(icons.first).dx, tester.getTopLeft(picture).dx);
+      expect({
+        for (final e in icons.evaluate()) tester.getTopLeft(find.byWidget(e.widget)).dy,
+      }, hasLength(1));
+    }
+
+    check(1);
+    for (final app in ChatApp.values) {
+      await state.setChatApp(app, true);
+    }
+    await tester.pumpAndSettle();
+    check(ChatApp.values.length);
+  });
+
+  testWidgets('+ adds several notes, on the number or on the call', (tester) async {
+    await launch(tester);
+    // Every number has it, also short codes; the private caller doesn't.
+    expect(find.byTooltip('Add note'), findsNWidgets(3));
+    final row = find.ancestor(of: find.text('+880 1911-111111'), matching: find.byType(PersonRow));
+    Future<void> add(String text, {bool onCall = false}) async {
+      await tester.tap(find.descendant(of: row, matching: find.byTooltip('Add note')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, text);
+      if (onCall) await tester.tap(find.text('This call'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await add('First');
+    expect(find.textContaining('more'), findsNothing);
+    await add('Second');
+    await add('About the call', onCall: true);
+    expect(find.text('About the call'), findsOneWidget);
+    expect(find.textContaining('+2 more'), findsOneWidget);
+    expect([for (final n in state.notesFor('01911111111')) n.body], ['Second', 'First']);
+    expect(state.notesForCall(state.callsWith('01911111111').single).single.body, 'About the call');
+
+    await tester.tap(find.text('+880 1911-111111'));
+    await tester.pumpAndSettle();
+    for (final text in ['First', 'Second', 'About the call']) {
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  test('exported notes work on a new phone set to another country', () async {
+    await state.start();
+    final call = state.callsWith('01911111111').single;
+    await state.saveNote(Note(number: '01712345678', body: 'বাংলা "x"\n2', time: DateTime(2026)));
+    await state.saveNote(Note(number: '121', body: 'Balance', time: DateTime(2026, 2)));
+    await state.saveNote(
+      Note(number: call.number, body: 'Call', time: DateTime(2026, 3), callTime: call.time),
+    );
+    final file = state.exportNotes();
+    expect(await state.importNotes(file), 0); // Already here.
+    expect(state.allNotes, hasLength(3));
+
+    SharedPreferences.setMockInitialValues({'country': 'US'});
+    final newDb = await NotesDb.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '$inMemoryDatabasePath?new',
+    );
+    addTearDown(newDb.close);
+    final other = AppState(device, newDb);
+    await other.start();
+    await other.saveNote(Note(number: '121', body: 'Mine', time: DateTime(2026, 4)));
+    expect(await other.importNotes(file), 3);
+    expect(await other.importNotes(file), 0);
+    expect(other.notesFor('+8801712345678').single.body, 'বাংলা "x"\n2');
+    expect(other.notesFor('+8801712345678').single.time, DateTime(2026));
+    expect([for (final n in other.notesFor('121')) n.body], ['Mine', 'Balance']);
+    expect(other.allNotes, hasLength(4));
+    expect(
+      other.allNotes.where((n) => n.callTime != null).single.callTime,
+      DateTime.fromMillisecondsSinceEpoch(call.time.millisecondsSinceEpoch),
+    );
+  });
+
+  test('importing a wrong or damaged file changes nothing', () async {
+    await state.start();
+    for (final bad in [
+      '',
+      'hello',
+      '[]',
+      '{"app":"Other","version":1,"notes":[]}',
+      '{"app":"NoteDial","version":1,"notes":[{"number":"1","note":"ok","written":"2026-01-01"},{"number":1}]}',
+      '{"app":"NoteDial","version":1,"notes":[{"number":"1","note":"x","written":"soon"}]}',
+    ]) {
+      await expectLater(state.importNotes(bad), throwsFormatException);
+    }
+    expect(state.allNotes, isEmpty);
+  });
+
+  testWidgets('export and import from the Notes screen', (tester) async {
+    await launch(tester);
+    await state.saveNote(Note(number: '121', body: 'Balance', time: DateTime(2026)));
+    await openFromMenu(tester, 'Notes');
+    Future<void> menu(String item) async {
+      await tester.tap(find.byType(PopupMenuButton<void>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+    }
+
+    await menu('Export notes');
+    expect(device.log.single, startsWith('save NoteDial notes '));
+    expect(find.textContaining('1 note saved.'), findsOneWidget);
+    await state.deleteNote(state.allNotes.single);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import notes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Balance'), findsOneWidget);
+    expect(find.text('1 note added.'), findsOneWidget);
+    device.file = 'a photo';
+    await menu('Import notes');
+    expect(find.text('That is not a NoteDial notes file.'), findsOneWidget);
   });
 
   test('favorites: starred contacts once, plus and minus the choices made here', () async {
