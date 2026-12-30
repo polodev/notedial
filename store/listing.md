@@ -2,7 +2,7 @@
 
 **App name** (30 max): NoteDial: Dialer & Call Notes
 
-**Short description** (80 max): Call log with notes and WhatsApp buttons. Free, no ads, no internet access.
+**Short description** (80 max): Dialer and call log with notes on every number, and chat without saving it.
 
 **Category:** Social. **Price:** Free. **Contains ads:** No. **In-app purchases:** No.
 
@@ -36,6 +36,11 @@ PRIVATE AND FREE
 • No ads, no purchases, no account
 
 NoteDial is not connected with WhatsApp, Telegram, Viber, imo, WeChat or LINE.
+
+## Support
+
+support@englishing.app. Child safety page: https://polodev.github.io/notedial/child-safety.html
+(required for the Social category).
 
 ## Data safety form
 
