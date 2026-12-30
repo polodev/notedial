@@ -45,6 +45,7 @@ WhatsApp chat with any number without saving it first.</p>
 <div class="card">
 <h2>What it does</h2>
 <ul>
+  <li>Makes and answers calls as your phone app</li>
   <li>Call log, contacts, favorites and keypad</li>
   <li>Notes on a person or on a single call, all searchable in one place</li>
   <li>Buttons for WhatsApp, WhatsApp Business, Telegram and Viber that open the chat</li>
@@ -61,20 +62,28 @@ Read the <a href="privacy.html">privacy policy</a>.</p>
 page('privacy.html', 'NoteDial privacy policy',
      'What NoteDial reads on your phone, why, and where it is kept.', f'''
 <h1>Privacy policy</h1>
-<p>Effective {DATE}. This policy covers the NoteDial app for Android, made by polodev.</p>
+<p>Effective {DATE}. This policy covers the NoteDial app for Android, published by
+ENGLISHING.APP (the developer).</p>
 <div class="card">
 <h2>In short</h2>
 <p>NoteDial does not collect, sell or share your data. The developer never receives any of it.
 The app has no internet permission, no ads, no analytics and no account.</p>
+
+<h2>Your phone app</h2>
+<p>NoteDial asks to be your phone's default phone app. It then shows your incoming and ongoing calls,
+and Android gives it the access below. It asks for your call log and contacts only for these
+features. If you choose another phone app, NoteDial stops reading your call log.</p>
 
 <h2>What the app reads, and why</h2>
 <div class="scroll"><table>
 <tr><th>Access</th><th>Why</th></tr>
 <tr><td>Call log</td><td>To show your recent calls, and the calls with each number</td></tr>
 <tr><td>Contacts</td><td>To show names, photos and favorites, and to search</td></tr>
-<tr><td>Phone</td><td>To place calls you start, and to show which SIM a call used</td></tr>
+<tr><td>Phone</td><td>To place, answer and end calls, and to show which SIM a call used</td></tr>
+<tr><td>Notifications and full screen</td><td>To show an incoming call, also when the phone is locked</td></tr>
 </table></div>
-<p>This information is read on your phone when you open the app. NoteDial does not keep its own
+<p>This information is read on your phone when you open the app or have a call. NoteDial does not record
+calls or listen to them. NoteDial does not keep its own
 copy of your call log or contacts. Android's call log permission also allows changing the log;
 NoteDial does not change or delete your calls.</p>
 
@@ -121,7 +130,8 @@ page('terms.html', 'NoteDial terms of service', 'The terms for using the NoteDia
 company may still charge you for calls.</p>
 
 <h2>Emergency calls</h2>
-<p>Do not rely on NoteDial for emergency calls. Use your phone's own dialer.</p>
+<p>NoteDial hands emergency calls to Android like any other call, but it cannot promise that they
+connect. If a call does not go through, use the Emergency button on your phone's lock screen.</p>
 
 <h2>Using it</h2>
 <p>Use NoteDial lawfully, and respect the privacy of the people you write notes about. Do not use it

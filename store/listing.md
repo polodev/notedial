@@ -24,6 +24,8 @@ CHAT WITHOUT SAVING THE NUMBER
 • Turn on only the apps you use
 
 CALLS
+• Make and answer calls with a simple call screen
+• Write a note while you talk
 • Recent calls, missed calls and favorites
 • Keypad that finds contacts by name or number
 • Mark numbers as spam and filter them out
@@ -41,8 +43,11 @@ NoteDial is not connected with WhatsApp, Telegram, Viber, imo, WeChat or LINE.
 
 ## Call log permission declaration
 
-Google allows this only when the app is the **default phone app**. NoteDial is not one yet, so do
-not submit it for public release until that is built. See the README.
+- Core feature: **default Phone handler**. NoteDial asks for the role before any call log access and
+  hides the call log when another app has the role.
+- READ_CALL_LOG: shows recent calls and the calls with each number.
+- WRITE_CALL_LOG: required by the call log library; NoteDial never changes the log.
+- USE_FULL_SCREEN_INTENT: shows incoming calls on a locked phone.
 
 ## Images
 
