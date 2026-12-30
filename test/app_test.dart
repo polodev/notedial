@@ -23,7 +23,16 @@ class FakeDevice implements Device {
   @override
   Future<bool> hasContactsAccess() async => access;
   @override
-  Future<bool> requestAccess() async => access = true;
+  final inCall = ValueNotifier(false);
+  late void Function(String) onDial;
+  @override
+  Future<void> listen(void Function(String) onDial) async => this.onDial = onDial;
+  @override
+  Future<void> showCall() async => log.add('show call');
+  @override
+  Future<bool> requestPhoneAccess() async => access = true;
+  @override
+  Future<bool> requestContactsAccess() async => access = true;
   @override
   Future<void> openSettings() async => log.add('settings');
   @override
@@ -329,9 +338,38 @@ void main() {
   testWidgets('asks for access first, then shows calls', (tester) async {
     device.access = false;
     await launch(tester);
-    await tester.tap(find.text('Allow access'));
+    await tester.tap(find.text('Set as phone app'));
     await tester.pumpAndSettle();
     expect(find.text(' (2)'), findsOneWidget);
+  });
+
+  testWidgets('call log disappears when another phone app is chosen', (tester) async {
+    await launch(tester);
+    expect(state.recents, isNotEmpty);
+    device.access = false;
+    await tester.runAsync(state.refresh);
+    await tester.pumpAndSettle();
+    expect(state.recents, isEmpty);
+    expect(find.text('Set as phone app'), findsOneWidget);
+  });
+
+  testWidgets('numbers from other apps land on the keypad', (tester) async {
+    await launch(tester);
+    await openFromMenu(tester, 'Settings');
+    device.onDial('01812345678');
+    await tester.pumpAndSettle();
+    expect(find.text('01812345678'), findsOneWidget);
+    await tester.tap(find.byTooltip('Call').last);
+    expect(device.log, ['call 01812345678']);
+  });
+
+  testWidgets('shows the way back to a running call', (tester) async {
+    await launch(tester);
+    expect(find.text('Return to call'), findsNothing);
+    device.inCall.value = true;
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Return to call'));
+    expect(device.log, ['show call']);
   });
 
   testWidgets('fits a small phone with large text', (tester) async {

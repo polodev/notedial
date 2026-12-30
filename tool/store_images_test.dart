@@ -21,6 +21,8 @@ class DemoDevice extends Device {
   DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
 
   @override
+  Future<void> listen(void Function(String) onDial) async {}
+  @override
   Future<bool> hasPhoneAccess() async => true;
   @override
   Future<bool> hasContactsAccess() async => true;
