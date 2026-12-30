@@ -29,7 +29,7 @@ class WaitingScreen(context: Context) : LinearLayout(context) {
         orientation = VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         isClickable = true // Nothing underneath should get the touches.
-        setBackgroundColor(if (dark) 0xFF111318.toInt() else 0xFFECEDF4.toInt())
+        setBackgroundColor(if (dark) 0xFF101510.toInt() else 0xFFEBEFE7.toInt())
         setPadding(dp(16), dp(84), dp(16), dp(72))
         addView(status)
         addView(who)
