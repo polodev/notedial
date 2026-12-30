@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private var asking: MethodChannel.Result? = null
     private var askedAt = 0L
     private var toDial: String? = null
+    private val notesFile = NotesFile(this)
     private val onCalls: () -> Unit = { channel?.invokeMethod("inCall", Calls.any) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +38,9 @@ class MainActivity : FlutterActivity() {
                         result.success(toDial)
                         toDial = null
                     }
+                    "saveFile" ->
+                        notesFile.save(call.argument("name")!!, call.argument("text")!!, result)
+                    "openFile" -> notesFile.open(result)
                     "inCall" -> result.success(Calls.any)
                     "showCall" -> {
                         if (Calls.any) CallService.showCallScreen(this@MainActivity)
@@ -95,7 +99,7 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != ASK) return
+        if (notesFile.onResult(requestCode, resultCode, data) || requestCode != ASK) return
         // Android stops showing the question after it was refused twice.
         val neverShown = SystemClock.elapsedRealtime() - askedAt < 700
         if (!isPhoneApp() && neverShown) {

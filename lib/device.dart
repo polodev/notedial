@@ -58,6 +58,13 @@ class Device {
     if (number != null) onDial(number);
   }
 
+  /// Lets the user choose where to save [text]. False if they went back.
+  Future<bool> saveFile(String name, String text) async =>
+      await _phone.invokeMethod<bool>('saveFile', {'name': name, 'text': text}) ?? false;
+
+  /// The text of a file the user picks, or null if they went back.
+  Future<String?> openFile() => _phone.invokeMethod<String>('openFile');
+
   Future<void> showCall() => _phone.invokeMethod('showCall');
 
   /// Calling and the call log. Google only allows reading the call log while

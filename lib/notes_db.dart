@@ -51,13 +51,22 @@ class NotesDb {
       ),
   ];
 
+  static Map<String, Object?> _row(Note note) => {
+    'number': note.number,
+    'body': note.body,
+    'time': note.time.millisecondsSinceEpoch,
+    'call_time': note.callTime?.millisecondsSinceEpoch,
+  };
+
+  /// Adds all of them, or none if something goes wrong.
+  Future<void> addAll(List<Note> notes) => _db.transaction((t) async {
+    for (final n in notes) {
+      await t.insert('notes', _row(n));
+    }
+  });
+
   Future<void> save(Note note) async {
-    final row = {
-      'number': note.number,
-      'body': note.body,
-      'time': note.time.millisecondsSinceEpoch,
-      'call_time': note.callTime?.millisecondsSinceEpoch,
-    };
+    final row = _row(note);
     if (note.id == null) {
       await _db.insert('notes', row);
     } else {

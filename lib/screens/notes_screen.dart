@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -20,11 +22,61 @@ class _NotesScreenState extends State<NotesScreen> {
   String _who(Note n) =>
       widget.state.contactName(n.number) ?? widget.state.matcher.pretty(n.number);
 
+  void _say(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  static String _count(int n) => n == 1 ? '1 note' : '$n notes';
+
+  Future<void> _export() async {
+    final count = widget.state.allNotes.length;
+    final day = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    try {
+      final saved = await widget.state.device.saveFile(
+        'NoteDial notes $day.json',
+        widget.state.exportNotes(),
+      );
+      if (saved) _say('${_count(count)} saved. Open the file on your new phone with Import notes.');
+    } on PlatformException {
+      _say('Could not save the file.');
+    }
+  }
+
+  Future<void> _import() async {
+    try {
+      final text = await widget.state.device.openFile();
+      if (text == null) return;
+      final added = await widget.state.importNotes(text);
+      _say(added == 0 ? 'No new notes in this file.' : '${_count(added)} added.');
+    } on PlatformException {
+      _say('Could not open the file.');
+    } on FormatException {
+      _say('That is not a NoteDial notes file.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.state,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: const Text('Notes')),
+      appBar: AppBar(
+        title: const Text('Notes'),
+        actions: [
+          PopupMenuButton<void>(
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                enabled: widget.state.allNotes.isNotEmpty,
+                onTap: _export,
+                child: const Text('Export notes'),
+              ),
+              PopupMenuItem(onTap: _import, child: const Text('Import notes')),
+            ],
+          ),
+        ],
+      ),
       body: _body(context),
     ),
   );
@@ -33,7 +85,11 @@ class _NotesScreenState extends State<NotesScreen> {
     final state = widget.state;
     final q = _query.trim().toLowerCase();
     if (state.allNotes.isEmpty) {
-      return const EmptyMessage('No notes yet.\n\nTap a call or a contact to add one.');
+      return EmptyMessage(
+        'No notes yet.\n\nTap + next to a call or a contact to add one.',
+        button: 'Import notes',
+        onPressed: _import,
+      );
     }
     final found = [
       for (final n in state.allNotes)

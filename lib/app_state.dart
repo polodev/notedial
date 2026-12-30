@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'device.dart';
 import 'models.dart';
 import 'notes_db.dart';
+import 'notes_file.dart';
 import 'phone_utils.dart';
 
 class AppState extends ChangeNotifier {
@@ -270,6 +271,41 @@ class AppState extends ChangeNotifier {
   Future<void> deleteNote(Note note) async {
     await _db.delete(note.id!);
     await _reloadNotes();
+  }
+
+  /// Every note as text for a file. Full numbers get their country code, so
+  /// they still match on a phone set to another country.
+  String exportNotes() => notesToFile([
+    for (final n in _notes)
+      Note(
+        number: switch (matcher.keyFor(n.number)) {
+          final key when key.startsWith('+') => key,
+          _ => n.number,
+        },
+        body: n.body,
+        time: n.time,
+        callTime: n.callTime,
+      ),
+  ]);
+
+  /// Adds the notes from an exported file and keeps the ones already here.
+  /// Returns how many were new. Throws a FormatException for other files.
+  Future<int> importNotes(String text) async {
+    String same(Note n) => [
+      matcher.keyFor(n.number),
+      n.time.millisecondsSinceEpoch,
+      n.callTime?.millisecondsSinceEpoch,
+      n.body,
+    ].join('|');
+    final found = notesFromFile(text);
+    final seen = {for (final n in await _db.all()) same(n)};
+    final added = [
+      for (final n in found)
+        if (seen.add(same(n))) n,
+    ];
+    await _db.addAll(added);
+    await _reloadNotes();
+    return added.length;
   }
 
   Future<void> _reloadNotes() async {
