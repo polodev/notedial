@@ -234,7 +234,8 @@ class _CallsTabState extends State<CallsTab> {
       suffix: group.calls.length > 1 ? ' (${group.calls.length})' : '',
       spam: spam,
       sim: call.sim,
-      note: group.calls.expand(state.notesForCall).firstOrNull,
+      callTime: call.time,
+      callNotes: [...group.calls.expand(state.notesForCall)],
       details: Row(
         children: [
           Icon(

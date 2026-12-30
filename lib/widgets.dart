@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'device.dart';
 import 'models.dart';
+import 'note_actions.dart';
 import 'screens/person_screen.dart';
 
 /// Runs a phone action and says so if Android refuses it.
@@ -183,7 +184,8 @@ class CardRow extends StatelessWidget {
   }
 }
 
-/// The one list row used everywhere: who, details, SIM, latest note, actions.
+/// The one list row used everywhere: who, details, SIM, newest note, actions,
+/// and a line of chat buttons that starts at the left edge of the card.
 class PersonRow extends StatelessWidget {
   const PersonRow({
     super.key,
@@ -193,7 +195,8 @@ class PersonRow extends StatelessWidget {
     required this.details,
     this.suffix = '',
     this.sim,
-    this.note,
+    this.callTime,
+    this.callNotes = const [],
     this.spam = false,
   });
 
@@ -205,7 +208,12 @@ class PersonRow extends StatelessWidget {
   final String suffix;
   final Widget details;
   final String? sim;
-  final Note? note;
+
+  /// The call this row is about, so a note can be put on it.
+  final DateTime? callTime;
+
+  /// Notes on the calls in this row. Notes on the number are added to them.
+  final List<Note> callNotes;
   final bool spam;
 
   @override
@@ -213,79 +221,98 @@ class PersonRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final light = scheme.brightness == Brightness.light;
-    final note = this.note ?? state.notesFor(number).firstOrNull;
+    final notes = [...callNotes, ...state.notesFor(number)]
+      ..sort((a, b) => b.time.compareTo(a.time));
     final person = state.person(number);
     final known = number.isNotEmpty;
-    // More than one chat button would squeeze out the name.
-    final chatBelow = state.chatApps.length > 1;
+    final canChat = state.chatApps.isNotEmpty && state.matcher.chatDigits(number) != null;
     final small = theme.textTheme.bodyMedium;
+    final noteStyle = small?.copyWith(color: scheme.primary);
     return InkWell(
       onTap: known ? () => openPerson(context, state, number) : null,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PersonAvatar(name: person?.name, photo: person?.photo, spam: spam),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(14, 12, 4, canChat ? 0 : 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PersonAvatar(name: person?.name, photo: person?.photo, spam: spam),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          title,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                          if (suffix.isNotEmpty) Text(suffix, style: theme.textTheme.bodyLarge),
+                        ],
+                      ),
+                      DefaultTextStyle.merge(
+                        style: small?.copyWith(color: scheme.onSurfaceVariant),
+                        child: details,
+                      ),
+                      if (sim case final sim? when sim.isNotEmpty)
+                        Text(
+                          sim,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ),
-                      if (suffix.isNotEmpty) Text(suffix, style: theme.textTheme.bodyLarge),
-                    ],
-                  ),
-                  DefaultTextStyle.merge(
-                    style: small?.copyWith(color: scheme.onSurfaceVariant),
-                    child: details,
-                  ),
-                  if (sim case final sim? when sim.isNotEmpty)
-                    Text(
-                      sim,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: small?.copyWith(
-                        color: light ? const Color(0xFF8A5300) : const Color(0xFFFFB95C),
-                      ),
-                    ),
-                  if (note != null)
-                    Row(
-                      children: [
-                        Icon(Icons.sticky_note_2_outlined, size: 14, color: scheme.primary),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            note.body.replaceAll('\n', ' '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: small?.copyWith(color: scheme.primary),
+                          style: small?.copyWith(
+                            color: light ? const Color(0xFF8A5300) : const Color(0xFFFFB95C),
                           ),
                         ),
-                      ],
-                    ),
-                  if (known && chatBelow)
-                    Transform.translate(
-                      // Lines the first icon up with the text above it.
-                      offset: const Offset(-10, 0),
-                      child: ChatButtons(state: state, number: number),
-                    ),
+                      if (notes.isNotEmpty)
+                        Row(
+                          children: [
+                            Icon(Icons.sticky_note_2_outlined, size: 14, color: scheme.primary),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                notes.first.body.replaceAll('\n', ' '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: noteStyle,
+                              ),
+                            ),
+                            if (notes.length > 1)
+                              Text(
+                                '  +${notes.length - 1} more',
+                                style: noteStyle?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+                if (known) ...[
+                  IconButton(
+                    tooltip: 'Add note',
+                    icon: const Icon(Icons.add_box_outlined),
+                    onPressed: () =>
+                        addNote(context, state, number: number, callTime: callTime, askWhere: true),
+                  ),
+                  CallButton(state: state, number: number),
                 ],
-              ),
+              ],
             ),
-            if (known && !chatBelow) ChatButtons(state: state, number: number),
-            if (known) CallButton(state: state, number: number),
-          ],
-        ),
+          ),
+          if (canChat)
+            Padding(
+              // The buttons have their own space, so the first icon lines up
+              // with the picture above it.
+              padding: const EdgeInsets.fromLTRB(4, 0, 0, 2),
+              child: ChatButtons(state: state, number: number),
+            ),
+        ],
       ),
     );
   }
