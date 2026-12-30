@@ -28,13 +28,15 @@ Without them, nobody who installed the app can update it.
 | `lib/phone_utils.dart` | Matches 017…, +88017… and 88017… as one number |
 | `lib/notes_db.dart` | Notes, favorites, spam marks |
 | `lib/screens/` | Screens |
+| `lib/call_screen.dart` | Incoming and ongoing calls |
+| `android/app/src/main/kotlin/` | Phone app role, calls, notification |
 
-## Before a public Play Store release
+## Phone app
 
-- Google allows call log access only for the phone's **default phone app**
-  (https://support.google.com/googleplay/android-developer/answer/9047303).
-  NoteDial isn't one yet: it still needs its own incoming and in-call screens.
-- A privacy policy page and the Call Log permission declaration are required.
+Google allows call log access only for the phone's **default phone app**
+(https://support.google.com/googleplay/android-developer/answer/9047303), so NoteDial asks for that
+role first. Android runs `CallService.kt` for every call. The call screen is `CallActivity.kt` with
+its own Flutter engine, started at `callMain`; `WaitingScreen.kt` covers it until Flutter has drawn.
 
 ## Limits
 
