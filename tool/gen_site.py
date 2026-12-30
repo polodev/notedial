@@ -4,6 +4,7 @@ Usage: python3 tool/gen_site.py
 """
 REPO = 'https://github.com/polodev/notedial'
 DATE = 'December 30, 2026'
+EMAIL = 'support@englishing.app'
 
 def page(file, title, description, body):
     with open(f'docs/{file}', 'w') as f:
@@ -27,7 +28,7 @@ def page(file, title, description, body):
 <main>
 {body.strip()}
 </main>
-<footer>NoteDial is free. No ads, no purchases, no account. Questions: <a href="{REPO}/issues">open an issue</a>.</footer>
+<footer>NoteDial is free. No ads, no purchases, no account. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>. <a href="child-safety.html">Child safety</a></footer>
 </body>
 </html>
 ''')
@@ -121,9 +122,7 @@ read your notes, so use a screen lock.</p>
 <a href="{REPO}/commits/main/docs/privacy.html">Past versions</a> are public.</p>
 
 <h2>Contact</h2>
-<p>For privacy questions, <a href="{REPO}/issues">open an issue on GitHub</a>, or use the developer
-contact on the app's Google Play page. Issues are public, so please don't include phone numbers or
-other personal details.</p>
+<p>For privacy questions, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div>
 ''')
 
@@ -160,6 +159,38 @@ developer is not liable for loss or damage from using it, including missed calls
 <p>If these terms change, the new version will be posted here with a new date.</p>
 
 <h2>Contact</h2>
-<p><a href="{REPO}/issues">Open an issue on GitHub</a>.</p>
+<p>Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+</div>
+''')
+
+page('child-safety.html', 'NoteDial child safety standards',
+     'NoteDial standards against child sexual abuse and exploitation.', f'''
+<h1>Child safety standards</h1>
+<p>Effective {DATE}. These standards cover the NoteDial app for Android, published by
+ENGLISHING.APP.</p>
+<div class="card">
+<h2>Our rule</h2>
+<p>Child sexual abuse and exploitation (CSAE) is strictly prohibited. Nobody may use NoteDial to
+groom, sexually extort, traffic or otherwise harm a child, or in connection with child sexual abuse
+material (CSAM).</p>
+
+<h2>What NoteDial can and cannot do</h2>
+<p>NoteDial is a phone dialer with private notes. It has no accounts, profiles, public content,
+messaging or file sharing of its own, and no internet access. Notes stay on the user's phone, so the
+developer cannot see them. Chat buttons open other apps, which have their own safety rules and
+reporting tools.</p>
+
+<h2>How to report a concern</h2>
+<p>In the app, open Settings and tap Contact us or report a concern, or write to
+<a href="mailto:{EMAIL}">{EMAIL}</a>. Please do not send images or videos of abuse. If a child is in
+danger, call your local emergency number first.</p>
+
+<h2>What we do</h2>
+<p>We review reports of child safety concerns about NoteDial and act on what is in our control. If we
+learn of CSAM, we report it to the National Center for Missing &amp; Exploited Children or the
+relevant authority, and we follow child safety laws.</p>
+
+<h2>Contact</h2>
+<p>Our contact for child safety is <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div>
 ''')
