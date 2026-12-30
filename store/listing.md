@@ -4,7 +4,7 @@
 
 **Short description** (80 max): Call log with notes and WhatsApp buttons. Free, no ads, no internet access.
 
-**Category:** Communication. **Price:** Free. **Contains ads:** No. **In-app purchases:** No.
+**Category:** Social. **Price:** Free. **Contains ads:** No. **In-app purchases:** No.
 
 **Website:** https://polodev.github.io/notedial/
 **Privacy policy:** https://polodev.github.io/notedial/privacy.html
@@ -17,6 +17,7 @@ NOTES
 • Add notes to a person or to a single call
 • See the latest note right in your call list
 • Search all your notes in one place
+• Export notes to a file and import them on a new phone
 
 CHAT WITHOUT SAVING THE NUMBER
 • Open WhatsApp, WhatsApp Business, Telegram or Viber from any call
@@ -31,7 +32,7 @@ CALLS
 • Mark numbers as spam and filter them out
 
 PRIVATE AND FREE
-• No internet access: your calls, contacts and notes stay on your phone
+• No internet access: the app cannot send your calls, contacts or notes anywhere
 • No ads, no purchases, no account
 
 NoteDial is not connected with WhatsApp, Telegram, Viber, imo, WeChat or LINE.
