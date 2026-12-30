@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:calling_app/app_state.dart';
 import 'package:calling_app/device.dart';
 import 'package:calling_app/main.dart';
@@ -322,9 +324,11 @@ void main() {
     expect(state.allNotes, hasLength(3));
 
     SharedPreferences.setMockInitialValues({'country': 'US'});
+    final folder = Directory.systemTemp.createTempSync('notedial');
+    addTearDown(() => folder.deleteSync(recursive: true));
     final newDb = await NotesDb.open(
       factory: databaseFactoryFfiNoIsolate,
-      path: '$inMemoryDatabasePath?new',
+      path: '${folder.path}/new.db',
     );
     addTearDown(newDb.close);
     final other = AppState(device, newDb);
