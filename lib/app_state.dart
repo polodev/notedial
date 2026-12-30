@@ -78,7 +78,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> _load() async {
     String? problem;
+    _notes = await _db.all(); // The call screen adds notes too.
     phoneAccess = await device.hasPhoneAccess();
+    if (!phoneAccess) _calls = [];
     contactsAccess = await device.hasContactsAccess();
     if (phoneAccess) {
       try {
@@ -100,6 +102,9 @@ class AppState extends ChangeNotifier {
     error = problem;
     ready = true;
     _rebuild();
+    // For the call screen, which has no contacts to guess from.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('lastCountry', country.name);
   }
 
   void _rebuild() {

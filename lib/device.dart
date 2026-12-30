@@ -1,7 +1,8 @@
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:call_log/call_log.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_contacts/flutter_contacts.dart' hide Note;
+import 'package:flutter_contacts/flutter_contacts.dart' hide Note, PermissionStatus;
 import 'package:permission_handler/permission_handler.dart';
 
 import 'models.dart';
@@ -41,16 +42,43 @@ enum ChatApp {
 
 /// Everything that talks to the phone itself. Tests swap in a fake.
 class Device {
-  /// Covers calling and reading the call log.
-  Future<bool> hasPhoneAccess() => Permission.phone.isGranted;
+  static const _phone = MethodChannel('notedial/phone');
+
+  /// True while a call is going on, for the "Return to call" bar.
+  final inCall = ValueNotifier(false);
+
+  /// [onDial] gets numbers other apps want on the keypad ("" for none).
+  Future<void> listen(void Function(String) onDial) async {
+    _phone.setMethodCallHandler((call) async {
+      if (call.method == 'dial') onDial(call.arguments as String);
+      if (call.method == 'inCall') inCall.value = call.arguments as bool;
+    });
+    inCall.value = await _phone.invokeMethod<bool>('inCall') ?? false;
+    final number = await _phone.invokeMethod<String>('takeDialRequest');
+    if (number != null) onDial(number);
+  }
+
+  Future<void> showCall() => _phone.invokeMethod('showCall');
+
+  /// Calling and the call log. Google only allows reading the call log while
+  /// this is the phone app, so it stops when the user picks another one.
+  Future<bool> hasPhoneAccess() async =>
+      (await _phone.invokeMethod<bool>('isPhoneApp') ?? false) && await Permission.phone.isGranted;
+
   Future<bool> hasContactsAccess() => Permission.contacts.isGranted;
 
-  /// Asks for access. Returns false if Android will no longer show the prompt,
-  /// so the user has to be sent to Settings.
-  Future<bool> requestAccess() async {
-    final result = await [Permission.phone, Permission.contacts].request();
-    return !result.values.any((s) => s.isPermanentlyDenied);
+  /// Asks to be the phone app, then for whatever that didn't already allow.
+  /// Returns false if Android will no longer show a prompt, so the user has to
+  /// be sent to Settings.
+  Future<bool> requestPhoneAccess() async {
+    if (!(await _phone.invokeMethod<bool>('becomePhoneApp') ?? false)) return true;
+    // Notifications are how an incoming call shows while the phone is in use.
+    final result = await [Permission.phone, Permission.contacts, Permission.notification].request();
+    return result[Permission.phone] != PermissionStatus.permanentlyDenied;
   }
+
+  Future<bool> requestContactsAccess() async =>
+      !(await Permission.contacts.request()).isPermanentlyDenied;
 
   Future<void> openSettings() => openAppSettings();
 
@@ -129,11 +157,11 @@ class Device {
   Future<void> openLink(String url) =>
       AndroidIntent(action: 'android.intent.action.VIEW', data: url).launch();
 
-  /// Calls straight away, or opens the phone's own dialer if not allowed to.
-  Future<void> call(String number) async => AndroidIntent(
-    action: await hasPhoneAccess() ? 'android.intent.action.CALL' : 'android.intent.action.DIAL',
-    data: telUri(number),
-  ).launch();
+  /// Calls straight away, or opens the phone app if this isn't it.
+  Future<void> call(String number) async {
+    if (await hasPhoneAccess()) return _phone.invokeMethod('call', {'number': number});
+    await AndroidIntent(action: 'android.intent.action.DIAL', data: telUri(number)).launch();
+  }
 
   Future<void> addContact(String number) => AndroidIntent(
     action: 'android.intent.action.INSERT',

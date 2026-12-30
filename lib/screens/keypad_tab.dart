@@ -6,15 +6,16 @@ import '../phone_utils.dart';
 import '../widgets.dart';
 
 class KeypadTab extends StatefulWidget {
-  const KeypadTab({super.key, required this.state});
+  const KeypadTab({super.key, required this.state, required this.number});
   final AppState state;
+  final TextEditingController number;
 
   @override
   State<KeypadTab> createState() => _KeypadTabState();
 }
 
 class _KeypadTabState extends State<KeypadTab> {
-  final _number = TextEditingController();
+  TextEditingController get _number => widget.number;
 
   static const _keys = [
     ('1', ''), ('2', 'ABC'), ('3', 'DEF'),
@@ -22,12 +23,6 @@ class _KeypadTabState extends State<KeypadTab> {
     ('7', 'PQRS'), ('8', 'TUV'), ('9', 'WXYZ'),
     ('*', ''), ('0', '+'), ('#', ''), //
   ];
-
-  @override
-  void dispose() {
-    _number.dispose();
-    super.dispose();
-  }
 
   /// Replaces the selection, or types at the cursor (the end by default).
   void _edit(String insert, {int deleteBefore = 0}) {

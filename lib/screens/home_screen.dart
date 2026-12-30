@@ -27,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final AppLifecycleListener _lifecycle;
   final _scaffold = GlobalKey<ScaffoldState>();
   final _search = TextEditingController();
+  final _number = TextEditingController();
 
   AppState get state => widget.state;
 
@@ -35,32 +36,49 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // Keeps "15 min ago" right while the app stays open.
     _everyMinute = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (!state.ready) return;
-        state.refresh();
-        // Android writes a finished call to the log a moment after it ends.
-        _lateRefresh?.cancel();
-        _lateRefresh = Timer(const Duration(seconds: 2), state.refresh);
-      },
-    );
+    unawaited(state.device.listen(_dial));
+    state.device.inCall.addListener(_callChanged);
+    _lifecycle = AppLifecycleListener(onResume: _refreshSoon);
+  }
+
+  void _callChanged() {
+    if (!state.device.inCall.value) _refreshSoon();
+  }
+
+  void _refreshSoon() {
+    if (!state.ready) return;
+    state.refresh();
+    // Android writes a finished call to the log a moment after it ends.
+    _lateRefresh?.cancel();
+    _lateRefresh = Timer(const Duration(seconds: 2), state.refresh);
   }
 
   @override
   void dispose() {
+    state.device.inCall.removeListener(_callChanged);
     _everyMinute.cancel();
     _lateRefresh?.cancel();
     _lifecycle.dispose();
     _search.dispose();
+    _number.dispose();
     super.dispose();
   }
 
-  Future<void> _allowAccess() async {
-    final canAskAgain = await state.device.requestAccess();
+  Future<void> _allowAccess(Future<bool> Function() request) async {
+    final canAskAgain = await request();
     await state.refresh();
-    final missing = !state.phoneAccess || !state.contactsAccess;
-    if (missing && !canAskAgain && _askedBefore) await state.device.openSettings();
+    if (!canAskAgain && _askedBefore) await state.device.openSettings();
     _askedBefore = true;
+  }
+
+  /// Another app asked for the keypad, maybe with a number.
+  void _dial(String number) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() {
+      _tab = 2;
+      if (number.isNotEmpty) _number.text = number;
+    });
   }
 
   void _clearSearch() {
@@ -96,6 +114,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   : Column(
                       children: [
                         if (_tab != 2) _searchBar(context),
+                        ValueListenableBuilder(
+                          valueListenable: state.device.inCall,
+                          builder: (context, inCall, _) => !inCall
+                              ? const SizedBox.shrink()
+                              : ListTile(
+                                  tileColor: const Color(0xFF137A3A),
+                                  textColor: Colors.white,
+                                  iconColor: Colors.white,
+                                  leading: const Icon(Icons.call),
+                                  title: const Text('Return to call'),
+                                  onTap: () => tryAction(context, state.device.showCall),
+                                ),
+                        ),
                         if (state.error case final e?)
                           Padding(padding: const EdgeInsets.all(12), child: Text(e)),
                         Expanded(
@@ -106,20 +137,23 @@ class _HomeScreenState extends State<HomeScreen> {
                               state.phoneAccess
                                   ? CallsTab(state: state)
                                   : EmptyMessage(
-                                      'NoteDial reads your call log and contacts to show them here, '
-                                      'and uses phone access to make calls.\n\n'
-                                      'It has no internet access, so it cannot send them anywhere.',
-                                      button: 'Allow access',
-                                      onPressed: _allowAccess,
+                                      'Make NoteDial your phone app to make and answer calls here.\n\n'
+                                      'It reads your call log and contacts to show them in this app. '
+                                      'It has no internet access, so it cannot send them anywhere.\n\n'
+                                      'You can switch back at any time in Android Settings.',
+                                      button: 'Set as phone app',
+                                      onPressed: () =>
+                                          _allowAccess(state.device.requestPhoneAccess),
                                     ),
                               state.contactsAccess
                                   ? ContactList(state: state, people: state.people)
                                   : EmptyMessage(
                                       'Allow contacts access to see your contacts here.',
                                       button: 'Allow access',
-                                      onPressed: _allowAccess,
+                                      onPressed: () =>
+                                          _allowAccess(state.device.requestContactsAccess),
                                     ),
-                              KeypadTab(state: state),
+                              KeypadTab(state: state, number: _number),
                               if (searching)
                                 ContactList(
                                   state: state,
