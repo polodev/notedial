@@ -149,7 +149,9 @@ class Device {
     await Clipboard.setData(ClipboardData(text: '+$digits'));
     await _phone.invokeMethod('openApp', {
       'package': app.package,
-      'message': 'Number copied. Paste it in ${app.label} search.',
+      'message': app == ChatApp.weChat
+          ? 'Number copied. In WeChat, tap + then Add Contacts, and paste it.'
+          : 'Number copied. Paste it in ${app.label} search.',
     });
   }
 

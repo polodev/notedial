@@ -93,9 +93,10 @@ class MainActivity : FlutterActivity() {
             ?: MAIN_SCREENS[app]?.let {
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .setClassName(app, it)
             }
+        // Start from the first screen, where the search is, not the last open chat.
+        intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         try {
             startActivity(intent ?: throw ActivityNotFoundException(app))
             Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
