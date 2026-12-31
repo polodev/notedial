@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.telecom.TelecomManager
+import android.widget.Toast
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -41,6 +42,8 @@ class MainActivity : FlutterActivity() {
                     "saveFile" ->
                         notesFile.save(call.argument("name")!!, call.argument("text")!!, result)
                     "openFile" -> notesFile.open(result)
+                    "openApp" ->
+                        openApp(call.argument("package")!!, call.argument("message")!!, result)
                     "inCall" -> result.success(Calls.any)
                     "showCall" -> {
                         if (Calls.any) CallService.showCallScreen(this@MainActivity)
@@ -79,6 +82,29 @@ class MainActivity : FlutterActivity() {
         else -> null
     }
 
+    /**
+     * Opens another app's first screen, with [message] shown on top of it.
+     * The screen has to be named: Android refuses a plain "main screen of this
+     * app" request for apps such as WeChat, even when they are installed.
+     */
+    private fun openApp(app: String, message: String, result: MethodChannel.Result) {
+        // Some phones sold in China hide which apps are installed.
+        val intent = packageManager.getLaunchIntentForPackage(app)
+            ?: MAIN_SCREENS[app]?.let {
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .setClassName(app, it)
+            }
+        try {
+            startActivity(intent ?: throw ActivityNotFoundException(app))
+            Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
+            result.success(null)
+        } catch (e: ActivityNotFoundException) {
+            result.error("missing", e.message, null)
+        }
+    }
+
     private fun isPhoneApp() =
         getSystemService(TelecomManager::class.java).defaultDialerPackage == packageName
 
@@ -115,5 +141,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val ASK = 4201
+        val MAIN_SCREENS = mapOf("com.tencent.mm" to "com.tencent.mm.ui.LauncherUI")
     }
 }

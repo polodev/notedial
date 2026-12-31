@@ -26,17 +26,14 @@ enum ChatApp {
   final bool opensChat;
 
   /// An `intent:` link tied to this exact app, so a missing WhatsApp never
-  /// opens WhatsApp Business instead.
-  String intentUri(String digits) => switch (this) {
+  /// opens WhatsApp Business instead. Null when [opensChat] is false.
+  String? intentUri(String digits) => switch (this) {
     whatsApp ||
     whatsAppBusiness => 'intent://send?phone=$digits#Intent;scheme=whatsapp;package=$package;end',
     telegram => 'intent://resolve?phone=$digits#Intent;scheme=tg;package=$package;end',
     // Widely used but not in Viber's own docs.
     viber => 'intent://chat?number=%2B$digits#Intent;scheme=viber;package=$package;end',
-    imo || weChat || line =>
-      'intent:#Intent;action=android.intent.action.MAIN;'
-          'category=android.intent.category.LAUNCHER;'
-          'launchFlags=0x10000000;package=$package;end',
+    imo || weChat || line => null,
   };
 }
 
@@ -148,8 +145,12 @@ class Device {
 
   /// Throws a PlatformException when the app isn't installed.
   Future<void> openChat(ChatApp app, String digits) async {
-    if (!app.opensChat) await Clipboard.setData(ClipboardData(text: '+$digits'));
-    await AndroidIntent.parseAndLaunch(app.intentUri(digits));
+    if (app.intentUri(digits) case final uri?) return AndroidIntent.parseAndLaunch(uri);
+    await Clipboard.setData(ClipboardData(text: '+$digits'));
+    await _phone.invokeMethod('openApp', {
+      'package': app.package,
+      'message': 'Number copied. Paste it in ${app.label} search.',
+    });
   }
 
   Future<void> openPlayStore(ChatApp app) async {

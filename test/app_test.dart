@@ -174,6 +174,38 @@ void main() {
     expect(ChatApp.viber.intentUri('88017'), contains('number=%2B88017#Intent;scheme=viber'));
   });
 
+  test('apps without a chat link are opened by the phone, with the number copied', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const phone = MethodChannel('notedial/phone');
+    final opened = <String>[];
+    final copied = <String>[];
+    messenger.setMockMethodCallHandler(phone, (call) async {
+      opened.add('${call.method} ${(call.arguments as Map)['package']}');
+      return null;
+    });
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(phone, null);
+      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    final apps = ChatApp.values.where((app) => !app.opensChat);
+    for (final app in apps) {
+      expect(app.intentUri('88017'), isNull);
+      await Device().openChat(app, '88017');
+    }
+    expect(opened, [
+      'openApp com.imo.android.imoim',
+      'openApp com.tencent.mm',
+      'openApp jp.naver.line.android',
+    ]);
+    expect(copied, ['+88017', '+88017', '+88017']);
+  });
+
   testWidgets('only WhatsApp is on by default; Settings adds others', (tester) async {
     await launch(tester);
     expect(find.text(' (2)'), findsOneWidget);

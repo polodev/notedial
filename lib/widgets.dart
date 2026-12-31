@@ -85,11 +85,8 @@ class ChatButtons extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context, ChatApp app, String digits) async {
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-    void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
     try {
       await state.device.openChat(app, digits);
-      if (!app.opensChat) say('Number copied. Paste it in ${app.label} search.');
     } on PlatformException {
       if (context.mounted) await tryAction(context, () => state.device.openPlayStore(app));
     }
